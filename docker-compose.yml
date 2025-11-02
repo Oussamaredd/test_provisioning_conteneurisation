@@ -1,0 +1,38 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: tickethotel
+    volumes:
+      - tickethotel_data:/var/lib/postgresql/data
+
+  api:
+    build: ./backend
+    image: tickethotel-api:local
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://admin:admin123@db:5432/tickethotel
+    ports:
+      - "8000:8000"
+    networks:
+      - tickethotel-network
+
+  frontend:
+    build: ./frontend
+    image: tickethotel-frontend:local
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    networks:
+      - tickethotel-network
+
+networks:
+  tickethotel-network:
+
+volumes:
+  tickethotel_data:
